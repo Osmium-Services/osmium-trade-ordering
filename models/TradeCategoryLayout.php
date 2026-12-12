@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Osmium\Services\TradeOrdering\Models;
 
+use Osmium\Core\Library\OsmiumPDO;
+
 /**
  * Answers `trade.category.layout`: for every shop category, the section the trade price list shows it in (its own, or the
  * one it is inside) or false when it is hidden, so another trade page (the documents list) groups products the same way.
@@ -18,7 +20,7 @@ final class TradeCategoryLayout
     {
         $osmium = $payload['osmium'];
         $categories = TradeOrderingSource::categories($osmium);
-        $modes = (new TradeCategoryRules($osmium->dataSource))->modes();
+        $modes = (new TradeCategoryRules(self::database($osmium)))->modes();
 
         $map = [];
         foreach ($categories as $category) {
@@ -37,5 +39,11 @@ final class TradeCategoryLayout
         }
 
         return $layout;
+    }
+
+    /** @param \Osmium\Core\Osmium $osmium */
+    private static function database(object $osmium): OsmiumPDO
+    {
+        return $osmium->dataSource ?? throw new \LogicException('The service needs a database connection');
     }
 }

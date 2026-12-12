@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Osmium\Services\TradeOrdering\Controllers;
 
+use Osmium\Core\Library\OsmiumPDO;
 use Osmium\Core\Library\ServiceHooks;
 use Osmium\Core\Library\ServiceLoader;
 use Osmium\Core\Models\ServiceModel;
@@ -30,7 +31,7 @@ class TradeOrderingSettingsController extends AdminController
         if ($isPost) $this->save();
 
         $brands = $this->shopBrands();
-        $exclusions = new TradeBrandExclusions($this->osmium->dataSource);
+        $exclusions = new TradeBrandExclusions($this->database());
 
         $this->data['admin']['shopBrandsAvailable'] = $brands !== null;
         $this->data['admin']['brandRows'] = TradeBrandRules::rows(brands: $brands ?? [], excludedIds: $exclusions->ids());
@@ -39,7 +40,7 @@ class TradeOrderingSettingsController extends AdminController
         $this->data['admin']['discountOptions'] = $config['discountOptions'];
         $this->data['admin']['sendEmails'] = $config['sendEmails'];
         $this->data['admin']['shopCategoriesAvailable'] = $categories !== null;
-        $this->data['admin']['categoryRows'] = TradeCategoryModes::rows(categories: $categories ?? [], modes: (new TradeCategoryRules($this->osmium->dataSource))->modes());
+        $this->data['admin']['categoryRows'] = TradeCategoryModes::rows(categories: $categories ?? [], modes: (new TradeCategoryRules($this->database()))->modes());
         $this->data['admin']['categoryLabels'] = TradeCategoryModes::LABELS;
         $this->data['admin']['settingsSaved'] = $_SESSION['trade_ordering_saved'] ?? false;
         $this->data['admin']['settingsError'] = $_SESSION['trade_ordering_error'] ?? false;
@@ -57,9 +58,13 @@ class TradeOrderingSettingsController extends AdminController
 
         $brands = $this->shopBrands();
         $noBrands = $brands === null;
-        if ($noBrands) $this->fail('The shop did not answer, so the brands could not be saved. Check the shop is installed and up to date.');
+        if ($noBrands) {
+            $this->fail('The shop did not answer, so the brands could not be saved. Check the shop is installed and up to date.');
 
-        $exclusions = new TradeBrandExclusions($this->osmium->dataSource);
+            return;
+        }
+
+        $exclusions = new TradeBrandExclusions($this->database());
         $ticked = \array_map('intval', (array) ($_POST['eligible'] ?? []));
         $exclusions->replace(TradeBrandRules::nextExclusions(brands: $brands, currentExcluded: $exclusions->ids(), tickedIds: $ticked));
 
@@ -68,7 +73,7 @@ class TradeOrderingSettingsController extends AdminController
         $categories = $this->shopCategories();
         $hasCategories = $categories !== null;
         if ($hasCategories) {
-            $rules = new TradeCategoryRules($this->osmium->dataSource);
+            $rules = new TradeCategoryRules($this->database());
             $rules->replace(TradeCategoryModes::next(categories: $categories, current: $rules->modes(), posted: (array) ($_POST['category_mode'] ?? [])));
         }
 
@@ -81,22 +86,27 @@ class TradeOrderingSettingsController extends AdminController
     /** @return array<int, array{id: int, name: string}>|null null when the shop did not answer */
     private function shopBrands(): ?array
     {
-        $hooks = new ServiceHooks(new ServiceLoader(new ServiceModel($this->osmium->dataSource)));
+        $hooks = new ServiceHooks(new ServiceLoader(new ServiceModel($this->database())));
 
-        return $hooks->handle('shop.brands', ['dataSource' => $this->osmium->dataSource]);
+        return $hooks->handle('shop.brands', ['dataSource' => $this->database()]);
     }
 
     /** @return array<int, array{id: int, parentId: ?int, name: string, path: string[], order: int[]}>|null null when the shop did not answer */
     private function shopCategories(): ?array
     {
-        $hooks = new ServiceHooks(new ServiceLoader(new ServiceModel($this->osmium->dataSource)));
+        $hooks = new ServiceHooks(new ServiceLoader(new ServiceModel($this->database())));
 
-        return $hooks->handle('shop.categories', ['dataSource' => $this->osmium->dataSource]);
+        return $hooks->handle('shop.categories', ['dataSource' => $this->database()]);
     }
 
     private function fail(string $message): void
     {
         $_SESSION['trade_ordering_error'] = $message;
         $this->redirect('settings/trade-ordering/');
+    }
+
+    private function database(): OsmiumPDO
+    {
+        return $this->osmium->dataSource ?? throw new \LogicException('The service needs a database connection');
     }
 }

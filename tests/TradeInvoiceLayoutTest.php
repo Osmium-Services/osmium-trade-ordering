@@ -15,10 +15,10 @@ final class TradeInvoiceLayoutTest extends TestCase
 {
     public function test_the_document_follows_the_order_status_and_drafts_and_cancelled_have_none(): void
     {
-        $this->assertSame('ORDER ACKNOWLEDGEMENT', TradeInvoiceLayout::document('pending')['title']);
-        $this->assertSame('ORDER CONFIRMATION', TradeInvoiceLayout::document('processing')['title']);
-        $this->assertSame('INVOICE', TradeInvoiceLayout::document('delivered')['title']);
-        $this->assertSame('Invoice', TradeInvoiceLayout::document('shipped')['prefix']);
+        $this->assertSame('ORDER ACKNOWLEDGEMENT', $this->documentFor('pending')['title']);
+        $this->assertSame('ORDER CONFIRMATION', $this->documentFor('processing')['title']);
+        $this->assertSame('INVOICE', $this->documentFor('delivered')['title']);
+        $this->assertSame('Invoice', $this->documentFor('shipped')['prefix']);
         $this->assertNull(TradeInvoiceLayout::document('draft'));
         $this->assertFalse(TradeInvoiceLayout::hasDocument('cancelled'));
         foreach (TradeOrderStatus::OPEN as $status) {
@@ -57,5 +57,14 @@ final class TradeInvoiceLayoutTest extends TestCase
         $order = ['company_name' => 'Acme', 'contact_name' => '', 'address_line_1' => '2 Low Rd', 'address_line_2' => null, 'city' => 'York', 'county' => '', 'postcode' => 'YO1', 'country' => 'United Kingdom', 'email' => 'x@acme.co'];
         $this->assertSame(['Acme', '2 Low Rd', 'York', 'YO1', 'x@acme.co'], TradeInvoiceLayout::billToLines($order));
         $this->assertContains('Ireland', TradeInvoiceLayout::billToLines(['company_name' => 'A', 'country' => 'Ireland']));
+    }
+
+    /** @return array{title: string, prefix: string, footer: string} */
+    private function documentFor(string $status): array
+    {
+        $document = TradeInvoiceLayout::document($status);
+        $this->assertNotNull($document, "{$status} should have a document");
+
+        return $document;
     }
 }

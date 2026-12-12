@@ -23,8 +23,8 @@ final class TradeOptionsTest extends TestCase
 
     public function test_the_default_option_costs_nothing_and_a_value_adds_its_premium(): void
     {
-        $default = TradeOptions::choose($this->types(), [1 => '0']);
-        $pack = TradeOptions::choose($this->types(), [1 => '5']);
+        $default = $this->chosen([1 => '0']);
+        $pack = $this->chosen([1 => '5']);
 
         $this->assertSame(0.0, $default['premium']);
         $this->assertSame('Units: Single Panel', $default['display']);
@@ -35,7 +35,7 @@ final class TradeOptionsTest extends TestCase
     public function test_a_choice_the_product_does_not_offer_is_refused_and_a_missing_one_takes_the_default(): void
     {
         $this->assertNull(TradeOptions::choose($this->types(), [1 => '99']));
-        $this->assertSame('Units: Single Panel', TradeOptions::choose($this->types(), [])['display']);
+        $this->assertSame('Units: Single Panel', $this->chosen([])['display']);
     }
 
     public function test_a_product_with_no_options_has_an_empty_choice(): void
@@ -56,5 +56,17 @@ final class TradeOptionsTest extends TestCase
         $line = TradePricing::line(basePriceExcTax: 100.0, discountPercent: 25.0, brandEligible: true, taxRatePercent: 20.0, quantity: 1, premiumExcTax: 10.0, discountPremium: true);
 
         $this->assertSame(82.5, $line['unit_exc_tax']);
+    }
+
+    /**
+     * @param array<int|string, int|string> $selected
+     * @return array{data: array<int, array{type_id: int, type_label: string, value_id: int, value_label: string, premium: float}>, premium: float, json: string, display: string}
+     */
+    private function chosen(array $selected): array
+    {
+        $choice = TradeOptions::choose($this->types(), $selected);
+        $this->assertNotNull($choice, 'the choice should be one the product offers');
+
+        return $choice;
     }
 }

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Osmium\Services\TradeOrdering\Models;
 
+use Osmium\Core\Library\OsmiumPDO;
+
 /** Puts together a TradeBasket wired to the real shop, customer terms, excluded brands, tax rate and confirmation email. */
 final class TradeBasketFactory
 {
@@ -12,7 +14,7 @@ final class TradeBasketFactory
      */
     public static function make(object $osmium): TradeBasket
     {
-        $db = $osmium->dataSource;
+        $db = self::database($osmium);
 
         return new TradeBasket(
             orders: new TradeOrder($db),
@@ -42,5 +44,11 @@ final class TradeBasketFactory
             'discount_percent' => $row === null ? 0.0 : (float) $row['discount_percent'],
             'payment_terms' => $row === null || ($row['payment_terms'] ?? '') === '' ? null : (string) $row['payment_terms'],
         ];
+    }
+
+    /** @param \Osmium\Core\Osmium $osmium */
+    private static function database(object $osmium): OsmiumPDO
+    {
+        return $osmium->dataSource ?? throw new \LogicException('The service needs a database connection');
     }
 }

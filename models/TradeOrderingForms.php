@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Osmium\Services\TradeOrdering\Models;
 
+use Osmium\Core\Library\OsmiumPDO;
+
 /**
  * The handlers behind the customer pages' forms (api/trade-basket-add, -set and -submit). Each one needs a POST from a
  * logged-in trade customer, does one thing through TradeBasket, leaves a one-time message and sends the customer back to
@@ -85,7 +87,7 @@ final class TradeOrderingForms
     public static function pdf(object $osmium): never
     {
         $customer = self::customer($osmium);
-        $order = (new TradeOrder($osmium->dataSource))->getForAdmin((int) ($_POST['id'] ?? 0));
+        $order = (new TradeOrder(self::database($osmium)))->getForAdmin((int) ($_POST['id'] ?? 0));
         $theirs = $order !== null && (int) $order['customer_id'] === (int) $customer['id'] && $order['status'] !== TradeOrderStatus::DRAFT;
         $found = $theirs && TradeOrderDocument::hasDocument($order);
 
@@ -176,7 +178,19 @@ final class TradeOrderingForms
      */
     private static function go(object $osmium, string $to): never
     {
-        $osmium->header->redirect(targetURL: $to, statusCode: 302);
+        self::header($osmium)->redirect(targetURL: $to, statusCode: 302);
         exit; // redirect() ends the request; this only satisfies "never"
+    }
+
+    /** @param \Osmium\Core\Osmium $osmium */
+    private static function database(object $osmium): OsmiumPDO
+    {
+        return $osmium->dataSource ?? throw new \LogicException('The service needs a database connection');
+    }
+
+    /** @param \Osmium\Core\Osmium $osmium */
+    private static function header(object $osmium): \Osmium\Core\Library\Header
+    {
+        return $osmium->header ?? throw new \LogicException('The service needs the response header');
     }
 }

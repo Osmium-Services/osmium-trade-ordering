@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Osmium\Services\TradeOrdering\Models;
 
+use Osmium\Core\Library\OsmiumPDO;
 use Osmium\Core\Library\ServiceHooks;
 use Osmium\Core\Library\ServiceLoader;
 use Osmium\Core\Models\ServiceModel;
@@ -35,7 +36,7 @@ final class TradeOrderingSource
      */
     public static function products(object $osmium): array
     {
-        $products = self::hooks($osmium)->handle(event: 'shop.products.list', payload: ['dataSource' => $osmium->dataSource, 'osmium' => $osmium]);
+        $products = self::hooks($osmium)->handle(event: 'shop.products.list', payload: ['dataSource' => self::database($osmium), 'osmium' => $osmium]);
 
         if (!\is_array($products)) return [];
 
@@ -79,7 +80,7 @@ final class TradeOrderingSource
      */
     public static function categories(object $osmium): array
     {
-        $categories = self::hooks($osmium)->handle(event: 'shop.categories', payload: ['dataSource' => $osmium->dataSource]);
+        $categories = self::hooks($osmium)->handle(event: 'shop.categories', payload: ['dataSource' => self::database($osmium)]);
 
         return \is_array($categories) ? $categories : [];
     }
@@ -90,7 +91,7 @@ final class TradeOrderingSource
      */
     public static function product(object $osmium, int $productId): ?array
     {
-        $product = self::hooks($osmium)->handle(event: 'shop.product.get', payload: ['productId' => $productId, 'dataSource' => $osmium->dataSource]);
+        $product = self::hooks($osmium)->handle(event: 'shop.product.get', payload: ['productId' => $productId, 'dataSource' => self::database($osmium)]);
 
         return \is_array($product) ? $product : null;
     }
@@ -102,7 +103,7 @@ final class TradeOrderingSource
      */
     public static function options(object $osmium, int $productId = 0): array
     {
-        $options = self::hooks($osmium)->handle(event: 'shop.product.options', payload: ['productId' => $productId, 'dataSource' => $osmium->dataSource]);
+        $options = self::hooks($osmium)->handle(event: 'shop.product.options', payload: ['productId' => $productId, 'dataSource' => self::database($osmium)]);
 
         return \is_array($options) ? $options : [];
     }
@@ -147,6 +148,12 @@ final class TradeOrderingSource
      */
     private static function hooks(object $osmium): ServiceHooks
     {
-        return new ServiceHooks(new ServiceLoader(new ServiceModel($osmium->dataSource)));
+        return new ServiceHooks(new ServiceLoader(new ServiceModel(self::database($osmium))));
+    }
+
+    /** @param \Osmium\Core\Osmium $osmium */
+    private static function database(object $osmium): OsmiumPDO
+    {
+        return $osmium->dataSource ?? throw new \LogicException('The service needs a database connection');
     }
 }

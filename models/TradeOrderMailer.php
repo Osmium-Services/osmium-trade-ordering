@@ -6,6 +6,7 @@ namespace Osmium\Services\TradeOrdering\Models;
 
 use Osmium\Core\Library\BrandLogo;
 use Osmium\Core\Library\MailerFactory;
+use Osmium\Core\Library\OsmiumPDO;
 
 /**
  * Sends the order emails to the customer through the site's chosen mail provider. A failure is logged and reported as
@@ -36,12 +37,12 @@ final class TradeOrderMailer
         if ($switchedOff) return false;
 
         try {
-            $db = $this->osmium->dataSource;
+            $db = $this->database();
             $order = (new TradeOrder($db))->getForAdmin($orderId);
             $address = \trim((string) ($order['email'] ?? ''));
             if ($address === '') return false;
 
-            $config = $this->osmium->config;
+            $config = $this->config();
             $items = (new TradeOrderItem($db))->listByOrder($orderId);
             $brand = BrandLogo::emailVars(fqdn: (string) $config->site->FQDN, siteName: (string) $config->site->name);
             $mail = $build($order, $items, (string) ($config->shop->currencySign ?? '£'), (string) ($config->shop->taxName ?? 'VAT'), (string) $config->site->name, $brand);
@@ -60,5 +61,15 @@ final class TradeOrderMailer
 
             return false;
         }
+    }
+
+    private function config(): \Osmium\Core\Config
+    {
+        return $this->osmium->config ?? throw new \LogicException('The service needs the site config');
+    }
+
+    private function database(): OsmiumPDO
+    {
+        return $this->osmium->dataSource ?? throw new \LogicException('The service needs a database connection');
     }
 }

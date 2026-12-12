@@ -47,7 +47,7 @@ final class TradeOrderEmailSamples
     public static function sendConfirmation(array $payload): array
     {
         $sample = self::data();
-        $mail = TradeOrderMail::confirmation(order: $sample['order'], items: $sample['items'], sign: self::sign($payload), taxName: self::taxName($payload), siteName: (string) $payload['osmium']->config->site->name, brand: self::brand($payload));
+        $mail = TradeOrderMail::confirmation(order: $sample['order'], items: $sample['items'], sign: self::sign($payload), taxName: self::taxName($payload), siteName: (string) self::config($payload['osmium'])->site->name, brand: self::brand($payload));
 
         return self::send(payload: $payload, mail: $mail);
     }
@@ -59,7 +59,7 @@ final class TradeOrderEmailSamples
     public static function sendDispatched(array $payload): array
     {
         $sample = self::data();
-        $mail = TradeOrderMail::dispatched(order: $sample['order'], items: $sample['items'], sign: self::sign($payload), taxName: self::taxName($payload), siteName: (string) $payload['osmium']->config->site->name, brand: self::brand($payload));
+        $mail = TradeOrderMail::dispatched(order: $sample['order'], items: $sample['items'], sign: self::sign($payload), taxName: self::taxName($payload), siteName: (string) self::config($payload['osmium'])->site->name, brand: self::brand($payload));
 
         return self::send(payload: $payload, mail: $mail);
     }
@@ -98,10 +98,16 @@ final class TradeOrderEmailSamples
      */
     private static function send(array $payload, array $mail): array
     {
-        return MailerFactory::make($payload['osmium']->config)->send(
+        return MailerFactory::make(self::config($payload['osmium']))->send(
             recipients: [['email' => $payload['toEmail'], 'name' => '']],
             subject: $mail['subject'],
             htmlBody: $mail['html'],
         );
+    }
+
+    /** @param \Osmium\Core\Osmium $osmium */
+    private static function config(object $osmium): \Osmium\Core\Config
+    {
+        return $osmium->config ?? throw new \LogicException('The service needs the site config');
     }
 }

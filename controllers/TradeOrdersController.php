@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Osmium\Services\TradeOrdering\Controllers;
 
+use Osmium\Core\Library\OsmiumPDO;
 use Osmium\Modules\Admin\Core\AdminController;
 use Osmium\Services\TradeOrdering\Models\TradeInvoiceLayout;
 use Osmium\Services\TradeOrdering\Models\TradeOrderDocument;
@@ -25,7 +26,7 @@ class TradeOrdersController extends AdminController
 
     public function index(): void
     {
-        $model = new TradeOrder($this->osmium->dataSource);
+        $model = new TradeOrder($this->database());
         $sign = $this->currencySign();
         $open = $model->listForAdmin(TradeOrderStatus::OPEN);
         $closed = $model->listForAdmin(TradeOrderStatus::CLOSED);
@@ -85,7 +86,7 @@ class TradeOrdersController extends AdminController
         $csrfValid = $isPost && $this->admin->auth->validateCsrfJson($_POST);
         if (!$csrfValid) $this->plainError(code: 400, message: 'Invalid request token. Please go back, refresh and try again.');
 
-        $order = (new TradeOrder($this->osmium->dataSource))->getForAdmin((int) ($_POST['id'] ?? 0));
+        $order = (new TradeOrder($this->database()))->getForAdmin((int) ($_POST['id'] ?? 0));
         $document = $order === null ? null : TradeInvoiceLayout::document((string) $order['status']);
         if ($document === null) $this->plainError(code: 404, message: 'This order has no document');
 
@@ -113,7 +114,7 @@ class TradeOrdersController extends AdminController
     /** @return array<string, mixed> */
     private function changeStatus(int $id, string $status): array
     {
-        $model = new TradeOrder($this->osmium->dataSource);
+        $model = new TradeOrder($this->database());
         $order = $model->getForAdmin($id);
         if (!$order) throw new \InvalidArgumentException('Order not found');
 
@@ -136,12 +137,12 @@ class TradeOrdersController extends AdminController
     /** @return array<string, mixed> */
     private function details(int $id): array
     {
-        $model = new TradeOrder($this->osmium->dataSource);
+        $model = new TradeOrder($this->database());
         $order = $model->getForAdmin($id);
         if (!$order) throw new \InvalidArgumentException('Order not found');
 
         $sign = $this->currencySign();
-        $items = (new TradeOrderItem($this->osmium->dataSource))->listByOrder($id);
+        $items = (new TradeOrderItem($this->database()))->listByOrder($id);
         $discount = (float) $order['discount_percent'];
         $submittedAt = $order['submitted_at'] ? \strtotime((string) $order['submitted_at']) : false;
         $submitted = $submittedAt !== false ? \date('j M Y, g:ia', $submittedAt) : 'Not submitted';
@@ -205,5 +206,10 @@ class TradeOrdersController extends AdminController
     private function currencySign(): string
     {
         return (string) ($this->osmium->config->shop->currencySign ?? '£');
+    }
+
+    private function database(): OsmiumPDO
+    {
+        return $this->osmium->dataSource ?? throw new \LogicException('The service needs a database connection');
     }
 }
