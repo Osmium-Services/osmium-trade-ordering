@@ -79,7 +79,11 @@ final class TradeOrderingForms
         TradeOrderDocument::send($osmium, $order);
     }
 
-    /** The logged-in customer, or the visitor goes to the login page (a script asking for JSON is told so instead) */
+    /**
+     * The logged-in customer, or the visitor goes to the login page (a script asking for JSON is told so instead)
+     *
+     * @return array<string, mixed>
+     */
     private static function customer(object $osmium): array
     {
         $notPost = ($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST';
@@ -104,6 +108,7 @@ final class TradeOrderingForms
      *
      * @param array<string, mixed> $flash notice or error
      * @param array<string, mixed> $extra more for the JSON answer
+     * @param array<string, mixed> $customer
      */
     private static function done(object $osmium, array $customer, string $to, array $flash, array $extra = []): never
     {

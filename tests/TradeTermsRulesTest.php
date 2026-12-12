@@ -11,6 +11,9 @@ require_once __DIR__ . '/../models/TradeTermsRules.php';
 
 final class TradeTermsRulesTest extends TestCase
 {
+    /**
+     * @return array<string, mixed>
+     */
     private function posted(string $discount, string $terms): array
     {
         return [TradeTermsRules::DISCOUNT => $discount, TradeTermsRules::PAYMENT => $terms];

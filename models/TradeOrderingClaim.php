@@ -35,7 +35,11 @@ namespace Osmium\Services\TradeOrdering\Models;
  */
 final class TradeOrderingClaim
 {
-    /** @param array{pageId: int, slug: string, osmium: object, data?: array} $payload */
+    /**
+     * @param array{pageId: int, slug: string, osmium: object, data?: array} $payload
+     * @param array<string, mixed> $payload
+     * @return array<string, mixed>|null
+     */
     public static function page(array $payload): ?array
     {
         $slug = $payload['slug'];

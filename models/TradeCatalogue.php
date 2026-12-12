@@ -122,7 +122,10 @@ final class TradeCatalogue
         ];
     }
 
-    /** @param array{heading: string, order: int[]} $a */
+    /**
+     * @param array{heading: string, order: int[]} $a
+     * @param array<string, mixed> $b
+     */
     private static function compareSections(array $a, array $b): int
     {
         $aOther = $a['order'] === [];
@@ -135,7 +138,12 @@ final class TradeCatalogue
         return \strcasecmp($a['heading'], $b['heading']);
     }
 
-    /** Sort numbers from the top of the tree, one level at a time (a parent before its children). PHP's <=> on arrays would compare lengths first. */
+    /**
+     * Sort numbers from the top of the tree, one level at a time (a parent before its children). PHP's <=> on arrays would compare lengths first.
+     *
+     * @param array<string, mixed> $a
+     * @param array<string, mixed> $b
+     */
     private static function compareOrder(array $a, array $b): int
     {
         foreach ($a as $level => $number) {

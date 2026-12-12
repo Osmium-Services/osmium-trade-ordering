@@ -13,7 +13,11 @@ final class TradeOrderDocument
         return TradeInvoiceLayout::document((string) $order['status']) !== null;
     }
 
-    /** Streams the PDF and ends the request. @param array<string, mixed> $order */
+    /**
+     * Streams the PDF and ends the request. @param array<string, mixed> $order
+     *
+     * @param array<string, mixed> $order
+     */
     public static function send(object $osmium, array $order): never
     {
         $document = TradeInvoiceLayout::document((string) $order['status']);

@@ -13,6 +13,9 @@ require_once 'app/services/osmium-trade-ordering/models/TradePricing.php';
 
 final class TradeOptionsTest extends TestCase
 {
+    /**
+     * @return list<array{id: int, label: string, defaultLabel: string|null, values: list<array{id: int, label: string, premium: float, reference: string}>}>
+     */
     private function types(): array
     {
         return [['id' => 1, 'label' => 'Units', 'defaultLabel' => 'Single Panel', 'values' => [['id' => 5, 'label' => '5 Panel Pack', 'premium' => 235.83, 'reference' => 'X']]]];

@@ -12,13 +12,19 @@ final class TradeOrderingFlash
 {
     public const KEY = 'trade_ordering_flash';
 
-    /** @param array<string, mixed> $session @param array<string, mixed> $values e.g. error, notice */
+    /**
+     * @param array<string, mixed> $session @param array<string, mixed> $values e.g. error, notice
+     * @param array<string, mixed> $values
+     */
     public static function set(array &$session, array $values): void
     {
         $session[self::KEY] = $values;
     }
 
-    /** @param array<string, mixed> $session @return array<string, mixed> What was set, or an empty array; it is removed from the session */
+    /**
+     * @param array<string, mixed> $session @return array<string, mixed> What was set, or an empty array; it is removed from the session
+     * @return array<string, mixed>
+     */
     public static function take(array &$session): array
     {
         $values = $session[self::KEY] ?? [];

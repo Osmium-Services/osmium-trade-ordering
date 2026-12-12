@@ -14,11 +14,19 @@ require_once __DIR__ . '/../models/TradeCatalogue.php';
 
 final class TradeCatalogueTest extends TestCase
 {
+    /**
+     * @param array<string, mixed>|null $category
+     * @return array<string, mixed>
+     */
     private function product(int $id, string $title, int $brandId = 1, ?array $category = null, bool $available = true, bool $hasOptions = false, float $price = 100.0): array
     {
         return ['id' => $id, 'title' => $title, 'brandId' => $brandId, 'priceExcTax' => $price, 'available' => $available, 'hasOptions' => $hasOptions, 'category' => $category];
     }
 
+    /**
+     * @param list<int> $order
+     * @return array<string, mixed>
+     */
     private function category(int $id, string $name, array $order): array
     {
         return ['id' => $id, 'name' => $name, 'path' => [$name], 'order' => $order];
@@ -60,7 +68,11 @@ final class TradeCatalogueTest extends TestCase
         $this->assertSame(['alpha panel', 'Beta panel'], \array_column($sections[0]['products'], 'title'));
     }
 
-    /** A small tree: Panels (1) > Rigid (2), Accessories (3) > Controllers (4) > Victron (5), and a top-level Clearance (6) and Lighting (7) */
+    /**
+     * A small tree: Panels (1) > Rigid (2), Accessories (3) > Controllers (4) > Victron (5), and a top-level Clearance (6) and Lighting (7)
+     *
+     * @return list<array{id: int, parentId: int|null, name: string, path: list<string>, order: list<int>}>
+     */
     private function tree(): array
     {
         $c = static fn(int $id, ?int $parent, string $name, array $path, array $order): array => ['id' => $id, 'parentId' => $parent, 'name' => $name, 'path' => $path, 'order' => $order];
@@ -76,6 +88,9 @@ final class TradeCatalogueTest extends TestCase
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     private function inCategory(int $id, string $title): array
     {
         $category = null;

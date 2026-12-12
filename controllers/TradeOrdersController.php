@@ -48,7 +48,7 @@ class TradeOrdersController extends AdminController
         $this->setView('trade-orders/index.phtml');
     }
 
-    public function action()
+    public function action(): void
     {
         $isDownload = ($_POST['action'] ?? '') === 'download_invoice';
         if ($isDownload) $this->downloadInvoice();
@@ -173,7 +173,10 @@ class TradeOrdersController extends AdminController
         ];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @param array<string, mixed> $row
+     * @return array<string, mixed>
+     */
     private function formatOrder(array $row, string $sign): array
     {
         $when = $row['submitted_at'] ?? $row['created_at'];

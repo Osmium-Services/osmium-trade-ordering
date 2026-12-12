@@ -13,7 +13,10 @@ use Osmium\Core\Library\MailerFactory;
  */
 final class TradeOrderEmailSamples
 {
-    /** @return array<int, array{id: string, label: string, group: string, handler: string}> */
+    /**
+     * @param array<string, mixed> $payload
+     * @return array<int, array{id: string, label: string, group: string, handler: string}>
+     */
     public static function samples(array $payload): array
     {
         return [
@@ -37,7 +40,10 @@ final class TradeOrderEmailSamples
         ];
     }
 
-    /** @param array{toEmail: string, osmium: object} $payload @return array{success: bool, error?: string} */
+    /**
+     * @param array{toEmail: string, osmium: object} $payload @return array{success: bool, error?: string}
+     * @return array<string, mixed>
+     */
     public static function sendConfirmation(array $payload): array
     {
         $sample = self::data();
@@ -46,7 +52,10 @@ final class TradeOrderEmailSamples
         return self::send(payload: $payload, mail: $mail);
     }
 
-    /** @param array{toEmail: string, osmium: object} $payload @return array{success: bool, error?: string} */
+    /**
+     * @param array{toEmail: string, osmium: object} $payload @return array{success: bool, error?: string}
+     * @return array<string, mixed>
+     */
     public static function sendDispatched(array $payload): array
     {
         $sample = self::data();
@@ -55,7 +64,10 @@ final class TradeOrderEmailSamples
         return self::send(payload: $payload, mail: $mail);
     }
 
-    /** @return array{logoUrl: string, logoDarkCss: string, logoDarkImg: string} */
+    /**
+     * @param array<string, mixed> $payload
+     * @return array{logoUrl: string, logoDarkCss: string, logoDarkImg: string}
+     */
     private static function brand(array $payload): array
     {
         $site = $payload['osmium']->config->site;
@@ -63,17 +75,27 @@ final class TradeOrderEmailSamples
         return BrandLogo::emailVars(fqdn: (string) $site->FQDN, siteName: (string) $site->name);
     }
 
+    /**
+     * @param array<string, mixed> $payload
+     */
     private static function sign(array $payload): string
     {
         return (string) ($payload['osmium']->config->shop->currencySign ?? '£');
     }
 
+    /**
+     * @param array<string, mixed> $payload
+     */
     private static function taxName(array $payload): string
     {
         return (string) ($payload['osmium']->config->shop->taxName ?? 'VAT');
     }
 
-    /** @param array{toEmail: string, osmium: object} $payload @param array{subject: string, html: string} $mail @return array{success: bool, error?: string} */
+    /**
+     * @param array{toEmail: string, osmium: object} $payload @param array{subject: string, html: string} $mail @return array{success: bool, error?: string}
+     * @param array<string, mixed> $mail
+     * @return array<string, mixed>
+     */
     private static function send(array $payload, array $mail): array
     {
         return MailerFactory::make($payload['osmium']->config)->send(

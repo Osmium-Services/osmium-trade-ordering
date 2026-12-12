@@ -30,6 +30,7 @@ final class TradeOrderMail
     /**
      * @param array<string, mixed> $order
      * @param array<int, array<string, mixed>> $items
+     * @param array<string, mixed> $brand
      * @return array{subject: string, html: string}
      */
     public static function dispatched(array $order, array $items, string $sign, string $taxName, string $siteName, array $brand = []): array
@@ -46,7 +47,11 @@ final class TradeOrderMail
         );
     }
 
-    /** Whoever the email is for: the contact, else the company, else "there" */
+    /**
+     * Whoever the email is for: the contact, else the company, else "there"
+     *
+     * @param array<string, mixed> $order
+     */
     public static function greetingName(array $order): string
     {
         $contact = \trim((string) ($order['contact_name'] ?? ''));
@@ -58,6 +63,7 @@ final class TradeOrderMail
     /**
      * @param array<string, mixed> $order
      * @param array<int, array<string, mixed>> $items
+     * @param array<string, mixed> $brand
      * @return array{subject: string, html: string}
      */
     private static function compose(array $order, array $items, string $sign, string $taxName, string $siteName, array $brand, string $subject, string $intro): array

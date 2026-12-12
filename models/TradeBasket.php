@@ -15,7 +15,7 @@ final class TradeBasket
     private const REFERENCE_TRIES = 3;
 
     /**
-     * @param callable(int): ?array $product The shop's product (shop.product.get), or null
+     * @param callable(int): (array<string, mixed>|null) $product The shop's product (shop.product.get), or null
      * @param callable(int): array<int, array<string, mixed>> $options The product's option types (shop.product.options)
      * @param callable(): bool $discountOptions Whether the trade discount also comes off an option's extra price
      * @param callable(int): array{discount_percent: float, payment_terms: ?string} $terms A customer's terms
@@ -83,7 +83,11 @@ final class TradeBasket
         return ['success' => true, 'item_id' => $itemId, 'quantity' => $quantity];
     }
 
-    /** A quantity under 1 removes the line. @return array{success: bool, error?: string, quantity?: int} */
+    /**
+     * A quantity under 1 removes the line. @return array{success: bool, error?: string, quantity?: int}
+     *
+     * @return array<string, mixed>
+     */
     public function setQuantity(int $customerId, int $itemId, int $quantity): array
     {
         $draft = $this->orders->getDraft($customerId);
@@ -136,7 +140,11 @@ final class TradeBasket
         return ['success' => false, 'error' => 'Failed to submit order'];
     }
 
-    /** The draft and its lines, for showing a basket. @return array{order: array<string, mixed>|null, items: array<int, array<string, mixed>>} */
+    /**
+     * The draft and its lines, for showing a basket. @return array{order: array<string, mixed>|null, items: array<int, array<string, mixed>>}
+     *
+     * @return array<string, mixed>
+     */
     public function cart(int $customerId): array
     {
         $draft = $this->orders->getDraft($customerId);

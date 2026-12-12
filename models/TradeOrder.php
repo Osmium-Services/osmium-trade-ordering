@@ -131,7 +131,10 @@ class TradeOrder extends Model
         return $row['highest'] ?? null;
     }
 
-    /** @param array<string, mixed> $bindings @return array<string, mixed>|null */
+    /**
+     * @param array<string, mixed> $bindings @return array<string, mixed>|null
+     * @return array<string, mixed>|null
+     */
     private function one(string $file, array $bindings): ?array
     {
         $row = $this->database->prepare(sql: $this->loadSqlFile($file), bindings: $bindings)->single();
