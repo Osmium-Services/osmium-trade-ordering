@@ -94,7 +94,7 @@ class TradeOrderingSettingsController extends AdminController
         return $hooks->handle('shop.categories', ['dataSource' => $this->osmium->dataSource]);
     }
 
-    private function fail(string $message): never
+    private function fail(string $message): void
     {
         $_SESSION['trade_ordering_error'] = $message;
         $this->redirect('settings/trade-ordering/');

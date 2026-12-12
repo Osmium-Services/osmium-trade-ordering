@@ -72,6 +72,7 @@ class TradeOrdersController extends AdminController
             $result = $this->run(action: $action, id: $id);
         } catch (\InvalidArgumentException $e) {
             $this->admin->jsonError($e->getMessage());
+            return;
         }
 
         $this->admin->jsonSuccess($result);
