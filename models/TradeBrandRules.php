@@ -27,7 +27,7 @@ final class TradeBrandRules
      *
      * @param array<int, array{id: int, name: string}> $brands The shop's live brands
      * @param int[] $currentExcluded
-     * @param int[] $tickedIds Brands whose "gets the discount" box was ticked
+     * @param array<int|string> $tickedIds Brands whose "gets the discount" box was ticked
      * @return int[] sorted brand ids
      */
     public static function nextExclusions(array $brands, array $currentExcluded, array $tickedIds): array
