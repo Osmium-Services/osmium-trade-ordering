@@ -7,6 +7,9 @@ namespace Osmium\Services\TradeOrdering\Models;
 /** Puts together a TradeBasket wired to the real shop, customer terms, excluded brands, tax rate and confirmation email. */
 final class TradeBasketFactory
 {
+    /**
+     * @param \Osmium\Core\Osmium $osmium
+     */
     public static function make(object $osmium): TradeBasket
     {
         $db = $osmium->dataSource;
@@ -24,7 +27,10 @@ final class TradeBasketFactory
         );
     }
 
-    /** @return array{discount_percent: float, payment_terms: ?string} a customer with no terms gets no discount and no stated terms */
+    /**
+     * @param \Osmium\Core\Library\OsmiumPDO $db
+     * @return array{discount_percent: float, payment_terms: ?string} a customer with no terms gets no discount and no stated terms
+     */
     public static function terms(object $db, int $customerId): array
     {
         $row = null;

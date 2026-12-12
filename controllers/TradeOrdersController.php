@@ -143,7 +143,8 @@ class TradeOrdersController extends AdminController
         $sign = $this->currencySign();
         $items = (new TradeOrderItem($this->osmium->dataSource))->listByOrder($id);
         $discount = (float) $order['discount_percent'];
-        $submitted = $order['submitted_at'] ? \date('j M Y, g:ia', \strtotime((string) $order['submitted_at'])) : 'Not submitted';
+        $submittedAt = $order['submitted_at'] ? \strtotime((string) $order['submitted_at']) : false;
+        $submitted = $submittedAt !== false ? \date('j M Y, g:ia', $submittedAt) : 'Not submitted';
 
         return [
             'success' => true,
@@ -180,6 +181,7 @@ class TradeOrdersController extends AdminController
     private function formatOrder(array $row, string $sign): array
     {
         $when = $row['submitted_at'] ?? $row['created_at'];
+        $submittedAt = \strtotime((string) $when);
 
         return [
             'id' => (int) $row['id'],
@@ -191,7 +193,7 @@ class TradeOrdersController extends AdminController
             'email' => $row['email'] ?? '',
             'item_count' => (int) $row['item_count'],
             'totalText' => $this->money(sign: $sign, amount: $row['total_inc_tax']),
-            'submittedText' => \date('j M Y, g:ia', \strtotime((string) $when)),
+            'submittedText' => $submittedAt === false ? '' : \date('j M Y, g:ia', $submittedAt),
         ];
     }
 

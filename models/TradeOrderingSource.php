@@ -14,15 +14,25 @@ use Osmium\Core\Models\ServiceModel;
  */
 final class TradeOrderingSource
 {
-    /** @return array{id: int, company_name: string, contact_name: string, status: string}|null null when nobody is logged in */
+    /**
+     * @return array{id: int, company_name: string, contact_name: string, status: string}|null null when nobody is logged in
+     *
+     * @param \Osmium\Core\Osmium $osmium
+     */
     public static function customer(object $osmium): ?array
     {
         $customer = self::hooks($osmium)->handle(event: 'trade.customer.current', payload: ['osmium' => $osmium]);
 
-        return \is_array($customer) ? $customer : null;
+        if (!\is_array($customer)) return null;
+
+        /** @var array{id: int, company_name: string, contact_name: string, status: string} $customer */
+        return $customer;
     }
 
-    /** @return array<int, array<string, mixed>> every live product, as the shop describes it */
+    /**
+     * @return array<int, array<string, mixed>> every live product, as the shop describes it
+     * @param \Osmium\Core\Osmium $osmium
+     */
     public static function products(object $osmium): array
     {
         $products = self::hooks($osmium)->handle(event: 'shop.products.list', payload: ['dataSource' => $osmium->dataSource, 'osmium' => $osmium]);
@@ -42,6 +52,7 @@ final class TradeOrderingSource
      * it. A shop that gives only the finished jpg path keeps that jpg (or its better copies).
      *
      * @param array<string, mixed> $product
+     * @param \Osmium\Core\Osmium $osmium
      */
     private static function bestImage(object $osmium, string $imagesPath, array $product): ?string
     {
@@ -61,7 +72,11 @@ final class TradeOrderingSource
         return $best !== '' ? $best : $image;
     }
 
-    /** @return array<int, array{id: int, parentId: ?int, name: string, path: string[], order: int[]}> the shop's category tree, in order */
+    /**
+     * @return array<int, array{id: int, parentId: ?int, name: string, path: string[], order: int[]}> the shop's category tree, in order
+     *
+     * @param \Osmium\Core\Osmium $osmium
+     */
     public static function categories(object $osmium): array
     {
         $categories = self::hooks($osmium)->handle(event: 'shop.categories', payload: ['dataSource' => $osmium->dataSource]);
@@ -69,7 +84,10 @@ final class TradeOrderingSource
         return \is_array($categories) ? $categories : [];
     }
 
-    /** @return array<string, mixed>|null one product, as shop.product.get gives it */
+    /**
+     * @return array<string, mixed>|null one product, as shop.product.get gives it
+     * @param \Osmium\Core\Osmium $osmium
+     */
     public static function product(object $osmium, int $productId): ?array
     {
         $product = self::hooks($osmium)->handle(event: 'shop.product.get', payload: ['productId' => $productId, 'dataSource' => $osmium->dataSource]);
@@ -80,6 +98,7 @@ final class TradeOrderingSource
     /**
      * @param int $productId 0 for every product
      * @return array<int, array<int, array<string, mixed>>> option types by product id, as shop.product.options gives them
+     * @param \Osmium\Core\Osmium $osmium
      */
     public static function options(object $osmium, int $productId = 0): array
     {
@@ -88,7 +107,10 @@ final class TradeOrderingSource
         return \is_array($options) ? $options : [];
     }
 
-    /** @return string|null the address to put a product id after to open its documents (from Trade Downloads), or null when that service is not installed */
+    /**
+     * @return string|null the address to put a product id after to open its documents (from Trade Downloads), or null when that service is not installed
+     * @param \Osmium\Core\Osmium $osmium
+     */
     public static function documentsUrl(object $osmium): ?string
     {
         $url = self::hooks($osmium)->handle(event: 'trade.documents.url', payload: ['osmium' => $osmium]);
@@ -96,21 +118,33 @@ final class TradeOrderingSource
         return \is_string($url) ? $url : null;
     }
 
+    /**
+     * @param \Osmium\Core\Osmium $osmium
+     */
     public static function taxRatePercent(object $osmium): float
     {
         return (float) ($osmium->config->shop->taxRatePercent ?? 0);
     }
 
+    /**
+     * @param \Osmium\Core\Osmium $osmium
+     */
     public static function currencySign(object $osmium): string
     {
         return (string) ($osmium->config->shop->currencySign ?? '£');
     }
 
+    /**
+     * @param \Osmium\Core\Osmium $osmium
+     */
     public static function taxName(object $osmium): string
     {
         return (string) ($osmium->config->shop->taxName ?? 'VAT');
     }
 
+    /**
+     * @param \Osmium\Core\Osmium $osmium
+     */
     private static function hooks(object $osmium): ServiceHooks
     {
         return new ServiceHooks(new ServiceLoader(new ServiceModel($osmium->dataSource)));

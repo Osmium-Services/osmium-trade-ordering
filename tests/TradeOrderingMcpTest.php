@@ -49,6 +49,7 @@ final class TradeOrderingMcpTest extends TestCase
             'company_name' => 'Secret Ltd', 'email' => 'sam@secret.example', 'po_reference' => 'PO-SECRET-1', 'customer_id' => '9',
         ]]);
         $json = \json_encode($out);
+        $this->assertIsString($json);
 
         foreach (['Secret', 'sam@', 'PO-SECRET', 'customer_id'] as $private) {
             $this->assertStringNotContainsString($private, $json);

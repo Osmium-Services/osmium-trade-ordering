@@ -74,7 +74,8 @@ final class TradeInvoicePdf
         }
         $leftBottom = $pdf->GetY();
 
-        $date = $order['submitted_at'] ? \date('j M Y', \strtotime((string) $order['submitted_at'])) : \date('j M Y');
+        $submittedAt = $order['submitted_at'] ? \strtotime((string) $order['submitted_at']) : false;
+        $date = $submittedAt !== false ? \date('j M Y', $submittedAt) : \date('j M Y');
         $rows = [['Order #:', (string) $order['reference']]];
         $hasPo = !empty($order['po_reference']);
         if ($hasPo) $rows[] = ['PO Reference:', (string) $order['po_reference']];

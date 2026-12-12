@@ -11,7 +11,11 @@ namespace Osmium\Services\TradeOrdering\Models;
  */
 final class TradeOrderingForms
 {
-    /** POST: product_id, quantity, options[option type id] = option value id (for a product with options) */
+    /**
+     * POST: product_id, quantity, options[option type id] = option value id (for a product with options)
+     *
+     * @param \Osmium\Core\Osmium $osmium
+     */
     public static function add(object $osmium): never
     {
         $customer = self::customer($osmium);
@@ -26,7 +30,11 @@ final class TradeOrderingForms
         self::done($osmium, $customer, self::path($osmium, 'products'), $ok ? ['notice' => 'Added to your order.'] : ['error' => $result['error'] ?? 'Could not add that product.']);
     }
 
-    /** POST: item_id, quantity (0 removes the line) */
+    /**
+     * POST: item_id, quantity (0 removes the line)
+     *
+     * @param \Osmium\Core\Osmium $osmium
+     */
     public static function set(object $osmium): never
     {
         $customer = self::customer($osmium);
@@ -39,7 +47,11 @@ final class TradeOrderingForms
         self::done($osmium, $customer, self::path($osmium, 'basket'), $ok ? ['notice' => 'Your order has been updated.'] : ['error' => $result['error'] ?? 'Could not update your order.']);
     }
 
-    /** POST: po_reference (optional) */
+    /**
+     * POST: po_reference (optional)
+     *
+     * @param \Osmium\Core\Osmium $osmium
+     */
     public static function submit(object $osmium): never
     {
         $customer = self::customer($osmium);
@@ -49,11 +61,15 @@ final class TradeOrderingForms
         $ok = $result['success'];
 
         $ok
-            ? self::done($osmium, $customer, self::path($osmium, 'orders'), ['notice' => 'Thank you. Your order ' . $result['reference'] . ' has been submitted.'], ['reference' => $result['reference']])
+            ? self::done($osmium, $customer, self::path($osmium, 'orders'), ['notice' => 'Thank you. Your order ' . ($result['reference'] ?? '') . ' has been submitted.'], ['reference' => $result['reference'] ?? ''])
             : self::done($osmium, $customer, self::path($osmium, 'basket'), ['error' => $result['error'] ?? 'Could not submit your order.']);
     }
 
-    /** POST (JSON): the customer's draft order, for the slide-in basket */
+    /**
+     * POST (JSON): the customer's draft order, for the slide-in basket
+     *
+     * @param \Osmium\Core\Osmium $osmium
+     */
     public static function cart(object $osmium): never
     {
         $customer = self::customer($osmium);
@@ -61,7 +77,11 @@ final class TradeOrderingForms
         self::json(['success' => true, 'cart' => self::cartPayload($osmium, (int) $customer['id'])]);
     }
 
-    /** POST: id. The customer's own order as a PDF; any other order (or one with no document) is a plain-text refusal */
+    /**
+     * POST: id. The customer's own order as a PDF; any other order (or one with no document) is a plain-text refusal
+     *
+     * @param \Osmium\Core\Osmium $osmium
+     */
     public static function pdf(object $osmium): never
     {
         $customer = self::customer($osmium);
@@ -83,6 +103,7 @@ final class TradeOrderingForms
      * The logged-in customer, or the visitor goes to the login page (a script asking for JSON is told so instead)
      *
      * @return array<string, mixed>
+     * @param \Osmium\Core\Osmium $osmium
      */
     private static function customer(object $osmium): array
     {
@@ -95,6 +116,9 @@ final class TradeOrderingForms
         return $customer;
     }
 
+    /**
+     * @param \Osmium\Core\Osmium $osmium
+     */
     private static function path(object $osmium, string $page): string
     {
         $slash = ($osmium->config->site->urlTrailingSlash ?? false) ? '/' : '';
@@ -109,6 +133,7 @@ final class TradeOrderingForms
      * @param array<string, mixed> $flash notice or error
      * @param array<string, mixed> $extra more for the JSON answer
      * @param array<string, mixed> $customer
+     * @param \Osmium\Core\Osmium $osmium
      */
     private static function done(object $osmium, array $customer, string $to, array $flash, array $extra = []): never
     {
@@ -126,7 +151,11 @@ final class TradeOrderingForms
         return \str_contains((string) ($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json');
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @return array<string, mixed>
+     *
+     * @param \Osmium\Core\Osmium $osmium
+     */
     private static function cartPayload(object $osmium, int $customerId): array
     {
         $cart = TradeBasketFactory::make($osmium)->cart($customerId);
@@ -142,6 +171,9 @@ final class TradeOrderingForms
         exit;
     }
 
+    /**
+     * @param \Osmium\Core\Osmium $osmium
+     */
     private static function go(object $osmium, string $to): never
     {
         $osmium->header->redirect(targetURL: $to, statusCode: 302);

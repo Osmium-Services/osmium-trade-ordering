@@ -11,7 +11,7 @@ namespace Osmium\Services\TradeOrdering\Models;
 final class TradeCategoryLayout
 {
     /**
-     * @param array{osmium: object} $payload
+     * @param array{osmium: \Osmium\Core\Osmium} $payload
      * @return array<int, array{id: int, name: string, path: string[], order: int[]}|false> category id => section
      */
     public static function answer(array $payload): array

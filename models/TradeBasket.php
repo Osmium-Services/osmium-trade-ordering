@@ -48,7 +48,9 @@ final class TradeBasket
         $missing = $product === null || !$product['available'];
         if ($missing) return ['success' => false, 'error' => 'Product not found'];
 
-        $chosen = TradeOptions::choose(types: ($this->options)($productId), selected: $selected);
+        /** @var array<int, array{id: int, label: string, defaultLabel: ?string, values: array<int, array{id: int, label: string, premium: float, reference: string}>}> $types */
+        $types = ($this->options)($productId);
+        $chosen = TradeOptions::choose(types: $types, selected: $selected);
         $badOptions = $chosen === null;
         if ($badOptions) return ['success' => false, 'error' => 'Invalid options'];
 

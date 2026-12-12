@@ -8,7 +8,7 @@ namespace Osmium\Services\TradeOrdering\Models;
 final class TradeDashboard
 {
     /**
-     * @param array{osmium: object, role?: string} $payload
+     * @param array{osmium: \Osmium\Core\Osmium, role?: string} $payload
      * @return array<string, mixed>
      */
     public static function widget(array $payload): array

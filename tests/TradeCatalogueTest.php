@@ -25,7 +25,7 @@ final class TradeCatalogueTest extends TestCase
 
     /**
      * @param list<int> $order
-     * @return array<string, mixed>
+     * @return array{id: int, name: string, path: list<string>, order: list<int>}
      */
     private function category(int $id, string $name, array $order): array
     {
@@ -69,22 +69,30 @@ final class TradeCatalogueTest extends TestCase
     }
 
     /**
+     * @param list<string> $path
+     * @param list<int> $order
+     * @return array{id: int, parentId: int|null, name: string, path: list<string>, order: list<int>}
+     */
+    private function node(int $id, ?int $parent, string $name, array $path, array $order): array
+    {
+        return ['id' => $id, 'parentId' => $parent, 'name' => $name, 'path' => $path, 'order' => $order];
+    }
+
+    /**
      * A small tree: Panels (1) > Rigid (2), Accessories (3) > Controllers (4) > Victron (5), and a top-level Clearance (6) and Lighting (7)
      *
      * @return list<array{id: int, parentId: int|null, name: string, path: list<string>, order: list<int>}>
      */
     private function tree(): array
     {
-        $c = static fn(int $id, ?int $parent, string $name, array $path, array $order): array => ['id' => $id, 'parentId' => $parent, 'name' => $name, 'path' => $path, 'order' => $order];
-
         return [
-            $c(1, null, 'Panels', ['Panels'], [0]),
-            $c(2, 1, 'Rigid', ['Panels', 'Rigid'], [0, 0]),
-            $c(3, 1, 'Accessories', ['Panels', 'Accessories'], [0, 1]),
-            $c(4, 3, 'Controllers', ['Panels', 'Accessories', 'Controllers'], [0, 1, 0]),
-            $c(5, 4, 'Victron', ['Panels', 'Accessories', 'Controllers', 'Victron'], [0, 1, 0, 0]),
-            $c(6, null, 'Clearance', ['Clearance'], [2]),
-            $c(7, null, 'Lighting', ['Lighting'], [1]),
+            $this->node(1, null, 'Panels', ['Panels'], [0]),
+            $this->node(2, 1, 'Rigid', ['Panels', 'Rigid'], [0, 0]),
+            $this->node(3, 1, 'Accessories', ['Panels', 'Accessories'], [0, 1]),
+            $this->node(4, 3, 'Controllers', ['Panels', 'Accessories', 'Controllers'], [0, 1, 0]),
+            $this->node(5, 4, 'Victron', ['Panels', 'Accessories', 'Controllers', 'Victron'], [0, 1, 0, 0]),
+            $this->node(6, null, 'Clearance', ['Clearance'], [2]),
+            $this->node(7, null, 'Lighting', ['Lighting'], [1]),
         ];
     }
 

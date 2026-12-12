@@ -27,7 +27,7 @@ final class TradeOrderingHooks
         return TradeTermsRules::problem((array) ($payload['values'] ?? []));
     }
 
-    /** @param array{customerId?: int, values?: array<string, string>, dataSource?: OsmiumPDO} $payload */
+    /** @param array{customerId: int, values?: array<string, string>, dataSource?: OsmiumPDO} $payload */
     public static function save(array $payload): void
     {
         $db = $payload['dataSource'] ?? null;

@@ -17,6 +17,7 @@ final class TradeOrderDocument
      * Streams the PDF and ends the request. @param array<string, mixed> $order
      *
      * @param array<string, mixed> $order
+     * @param \Osmium\Core\Osmium $osmium
      */
     public static function send(object $osmium, array $order): never
     {

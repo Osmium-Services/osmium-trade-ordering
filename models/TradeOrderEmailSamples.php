@@ -41,7 +41,7 @@ final class TradeOrderEmailSamples
     }
 
     /**
-     * @param array{toEmail: string, osmium: object} $payload @return array{success: bool, error?: string}
+     * @param array{toEmail: string, osmium: \Osmium\Core\Osmium} $payload @return array{success: bool, error?: string}
      * @return array<string, mixed>
      */
     public static function sendConfirmation(array $payload): array
@@ -53,7 +53,7 @@ final class TradeOrderEmailSamples
     }
 
     /**
-     * @param array{toEmail: string, osmium: object} $payload @return array{success: bool, error?: string}
+     * @param array{toEmail: string, osmium: \Osmium\Core\Osmium} $payload @return array{success: bool, error?: string}
      * @return array<string, mixed>
      */
     public static function sendDispatched(array $payload): array
@@ -92,7 +92,7 @@ final class TradeOrderEmailSamples
     }
 
     /**
-     * @param array{toEmail: string, osmium: object} $payload @param array{subject: string, html: string} $mail @return array{success: bool, error?: string}
+     * @param array{toEmail: string, osmium: \Osmium\Core\Osmium} $payload @param array{subject: string, html: string} $mail @return array{success: bool, error?: string}
      * @param array<string, mixed> $mail
      * @return array<string, mixed>
      */
